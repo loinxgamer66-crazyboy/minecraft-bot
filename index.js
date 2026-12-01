@@ -9,18 +9,24 @@ function createBot() {
   const bot = mineflayer.createBot({
     host: 'mcpixelsmp.aternos.me',
     port: 45190,
-    username: 'AFK_Bot_247'
+    username: 'AFK_Bot_247',
+    version: '1.20.1',
+    checkTimeoutInterval: 60000
   });
+
+  let jumpInterval;
 
   bot.on('spawn', () => {
     console.log('Bot server mein join ho gaya hai!');
-    setInterval(() => {
+    if (jumpInterval) clearInterval(jumpInterval);
+    jumpInterval = setInterval(() => {
       bot.setControlState('jump', true);
       setTimeout(() => bot.setControlState('jump', false), 500);
     }, 15000);
   });
 
   bot.on('end', () => {
+    if (jumpInterval) clearInterval(jumpInterval);
     console.log('Bot disconnect ho gaya, 10 second mein dobara try karega...');
     setTimeout(createBot, 10000);
   });
