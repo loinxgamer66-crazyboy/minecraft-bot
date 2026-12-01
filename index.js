@@ -18,6 +18,11 @@ function createBot() {
 
   bot.on('spawn', () => {
     console.log('Bot server mein join ho gaya hai!');
+    setTimeout(() => {
+      bot.chat('/register botpass123 botpass123');
+      bot.chat('/login botpass123');
+    }, 2000);
+
     if (jumpInterval) clearInterval(jumpInterval);
     jumpInterval = setInterval(() => {
       bot.setControlState('jump', true);
