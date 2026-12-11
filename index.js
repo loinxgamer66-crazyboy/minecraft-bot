@@ -16,31 +16,30 @@ process.on('unhandledRejection', (err) => {
 });
 
 let reconnectTimeout;
+let isConnecting = false;
 
 function createBot() {
+  if (isConnecting) return;
+  isConnecting = true;
   if (reconnectTimeout) clearTimeout(reconnectTimeout);
 
   const bot = mineflayer.createBot({
     host: 'mcpixelsmp.aternos.me',
     username: 'AFK_Bot_247',
-    version: '1.20.1',
+    version: false,
     checkTimeoutInterval: 60000
   });
 
   let afkInterval;
 
   bot.on('spawn', () => {
+    isConnecting = false;
     console.log('Bot server mein join ho gaya hai!');
-    setTimeout(() => {
-      bot.chat('/register botpass123 botpass123');
-      bot.chat('/login botpass123');
-    }, 2000);
 
     if (afkInterval) clearInterval(afkInterval);
     afkInterval = setInterval(() => {
       if (!bot.entity) return;
       bot.setControlState('jump', true);
-      bot.look(Math.random() * Math.PI * 2, 0, true);
       setTimeout(() => {
         if (bot.entity) bot.setControlState('jump', false);
       }, 500);
@@ -48,16 +47,19 @@ function createBot() {
   });
 
   bot.on('kicked', (reason) => {
+    isConnecting = false;
     console.log('Bot ko kick kiya gaya:', reason);
   });
 
   bot.on('end', (reason) => {
+    isConnecting = false;
     if (afkInterval) clearInterval(afkInterval);
-    console.log('Bot disconnect ho gaya:', reason, '- 10 seconds mein wapas join karega...');
-    reconnectTimeout = setTimeout(createBot, 10000);
+    console.log('Bot disconnect ho gaya:', reason, '- 15 seconds mein wapas join karega...');
+    reconnectTimeout = setTimeout(createBot, 15000);
   });
 
   bot.on('error', (err) => {
+    isConnecting = false;
     console.log('Bot error:', err.message);
   });
 }
