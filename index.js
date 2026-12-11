@@ -2,7 +2,21 @@ const mineflayer = require('mineflayer');
 const express = require('express');
 const app = express();
 
-app.get('/', (req, res) => res.send('Bot is running!'));
+let bot = null;
+let reconnectTimeout;
+let isConnecting = false;
+
+app.get('/', (req, res) => {
+  res.send(bot && bot.entity ? 'Bot server mein ONLINE hai!' : 'Bot server ka intezar kar raha hai...');
+});
+
+app.get('/join', (req, res) => {
+  if (!isConnecting) {
+    createBot();
+  }
+  res.send('Bot ko server join karne ka signal bhej diya gaya hai!');
+});
+
 app.listen(process.env.PORT || 3000, () => {
   console.log('Web server chalu ho gaya hai!');
 });
@@ -15,15 +29,12 @@ process.on('unhandledRejection', (err) => {
   console.log('Promise error bacha liya gaya:', err.message);
 });
 
-let reconnectTimeout;
-let isConnecting = false;
-
 function createBot() {
   if (isConnecting) return;
   isConnecting = true;
   if (reconnectTimeout) clearTimeout(reconnectTimeout);
 
-  const bot = mineflayer.createBot({
+  bot = mineflayer.createBot({
     host: 'mcpixelsmp.aternos.me',
     username: 'AFK_Bot_247',
     version: false,
@@ -38,10 +49,10 @@ function createBot() {
 
     if (afkInterval) clearInterval(afkInterval);
     afkInterval = setInterval(() => {
-      if (!bot.entity) return;
+      if (!bot || !bot.entity) return;
       bot.setControlState('jump', true);
       setTimeout(() => {
-        if (bot.entity) bot.setControlState('jump', false);
+        if (bot && bot.entity) bot.setControlState('jump', false);
       }, 500);
     }, 15000);
   });
@@ -53,9 +64,10 @@ function createBot() {
 
   bot.on('end', (reason) => {
     isConnecting = false;
+    bot = null;
     if (afkInterval) clearInterval(afkInterval);
-    console.log('Bot disconnect ho gaya:', reason, '- 15 seconds mein wapas join karega...');
-    reconnectTimeout = setTimeout(createBot, 15000);
+    console.log('Bot disconnect ho gaya:', reason, '- 5 seconds mein wapas try karega...');
+    reconnectTimeout = setTimeout(createBot, 5000);
   });
 
   bot.on('error', (err) => {
