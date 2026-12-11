@@ -49,10 +49,15 @@ function createBot() {
 
     setTimeout(() => {
       if (bot && bot.entity) {
-        bot.chat('/register botpass123 botpass123');
-        bot.chat('/login botpass123');
+        bot.chat('/register botpass123');
       }
     }, 2000);
+
+    setTimeout(() => {
+      if (bot && bot.entity) {
+        bot.chat('/login botpass123');
+      }
+    }, 4000);
 
     if (afkInterval) clearInterval(afkInterval);
     afkInterval = setInterval(() => {
