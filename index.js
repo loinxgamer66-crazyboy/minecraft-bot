@@ -47,6 +47,13 @@ function createBot() {
     isConnecting = false;
     console.log('Bot server mein join ho gaya hai!');
 
+    setTimeout(() => {
+      if (bot && bot.entity) {
+        bot.chat('/register botpass123 botpass123');
+        bot.chat('/login botpass123');
+      }
+    }, 2000);
+
     if (afkInterval) clearInterval(afkInterval);
     afkInterval = setInterval(() => {
       if (!bot || !bot.entity) return;
