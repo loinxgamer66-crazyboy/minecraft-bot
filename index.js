@@ -37,7 +37,7 @@ function createBot() {
   bot = mineflayer.createBot({
     host: 'mcpixelsmp.aternos.me',
     username: 'AFK_Bot_247',
-    version: false,
+    version: '1.20.1',
     checkTimeoutInterval: 60000
   });
 
@@ -66,8 +66,8 @@ function createBot() {
     isConnecting = false;
     bot = null;
     if (afkInterval) clearInterval(afkInterval);
-    console.log('Bot disconnect ho gaya:', reason, '- 5 seconds mein wapas try karega...');
-    reconnectTimeout = setTimeout(createBot, 5000);
+    console.log('Bot disconnect ho gaya:', reason, '- 10 seconds mein wapas try karega...');
+    reconnectTimeout = setTimeout(createBot, 10000);
   });
 
   bot.on('error', (err) => {
