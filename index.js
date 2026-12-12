@@ -11,10 +11,10 @@ app.get('/', (req, res) => {
 });
 
 app.get('/join', (req, res) => {
-  if (!isConnecting) {
+  if (!isConnecting && (!bot || !bot.entity)) {
     createBot();
   }
-  res.send('Bot ko server join karne ka signal bhej diya gaya hai!');
+  res.send('Bot check ho gaya!');
 });
 
 app.listen(process.env.PORT || 3000, () => {
@@ -31,6 +31,7 @@ process.on('unhandledRejection', (err) => {
 
 function createBot() {
   if (isConnecting) return;
+  if (bot && bot.entity) return;
   isConnecting = true;
   if (reconnectTimeout) clearTimeout(reconnectTimeout);
 
